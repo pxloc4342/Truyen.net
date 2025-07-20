@@ -1,4 +1,5 @@
 RewriteEngine On
+RewriteBase /WebTruyenTranh/
 
 # Chuyển hướng tất cả request về index.php
 RewriteCond %{REQUEST_FILENAME} !-f

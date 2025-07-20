@@ -1,5 +1,8 @@
 <div class="container mt-4">
-    <h2>Danh sách Truyện</h2>
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h2 class="mb-0">Danh sách Truyện</h2>
+        <a href="<?= APP_URL ?>/admin/dashboard" class="btn btn-secondary">Quay lại Dashboard</a>
+    </div>
     <table class="table table-bordered">
         <thead>
             <tr>

@@ -13,7 +13,7 @@
   </ol>
 </nav>
 
-<div class="container mt-4">
+<div class="container mt-4 story-detail">
   <div class="row">
     <!-- Cột trái: Ảnh bìa -->
     <div class="col-md-4 text-center mb-4 mb-md-0">
@@ -52,6 +52,13 @@
         </div>
         <button class="btn btn-link p-0 mt-1" id="toggleDesc">Xem thêm...</button>
       </div>
+      <?php if (!empty($story['categories'])): ?>
+        <div class="mb-3">
+          <?php foreach ($story['categories'] as $category): ?>
+            <a href="<?= APP_URL ?>/the-loai/<?= $category['id'] ?>" class="category-pill me-1 mb-1"> <?= htmlspecialchars($category['name']) ?> </a>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
       <div class="d-flex gap-2 mb-3">
         <?php $firstChapterId = !empty($chapters) ? $chapters[0]['id'] : 1; ?>
         <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>/chuong/<?= $firstChapterId ?>" class="btn btn-primary">

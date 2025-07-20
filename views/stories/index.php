@@ -1,4 +1,5 @@
-<div class="container mt-4">
+<?php /** @var array $stories */ ?>
+<div class="container mt-4" style="padding-top:2.5rem;">
     <h2 class="mb-4" style="font-size:1.7rem;font-weight:700;color:#222;">
         <?php if (!empty($categoryName)): ?>
             Truyện <?= htmlspecialchars($categoryName) ?>
@@ -6,28 +7,6 @@
             <?= htmlspecialchars($title) ?>
         <?php endif; ?>
     </h2>
-    <div class="row mb-4">
-        <div class="col-md-6 mb-2">
-            <form method="get" class="d-flex align-items-center gap-2">
-                <label for="status" class="me-2 mb-0">Trạng thái:</label>
-                <select name="status" id="status" class="form-select form-select-sm w-auto">
-                    <option value="">Tất cả</option>
-                    <option value="ongoing" <?= isset($status) && $status == 'ongoing' ? 'selected' : '' ?>>Đang ra</option>
-                    <option value="completed" <?= isset($status) && $status == 'completed' ? 'selected' : '' ?>>Full</option>
-                    <option value="hiatus" <?= isset($status) && $status == 'hiatus' ? 'selected' : '' ?>>Tạm ngưng</option>
-                </select>
-                <label for="category" class="ms-3 me-2 mb-0">Thể loại:</label>
-                <select name="category" id="category" class="form-select form-select-sm w-auto">
-                    <option value="">Tất cả</option>
-                    <?php foreach ($categories as $cat): ?>
-                        <option value="<?= $cat['id'] ?>" <?= isset($category) && $category == $cat['id'] ? 'selected' : '' ?>><?= htmlspecialchars($cat['name']) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit" class="btn btn-primary btn-sm ms-2">Lọc</button>
-            </form>
-        </div>
-    </div>
-    
     <div class="row">
         <?php if (!empty($stories)): ?>
             <?php foreach ($stories as $story): ?>
@@ -43,6 +22,13 @@
                                 <h5 class="card-title mb-1" style="line-height:1.2;overflow:hidden;margin-bottom:0.3em !important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;">
                                     <?= htmlspecialchars($story['title']); ?>
                                 </h5>
+                                <?php if (!empty($story['categories'])): ?>
+                                <div class="genre-list">
+                                    <?php foreach ($story['categories'] as $category): ?>
+                                        <span class="category-pill"><?= htmlspecialchars($category['name']) ?></span>
+                                    <?php endforeach; ?>
+                                </div>
+                                <?php endif; ?>
                                 <?php if (!empty($story['latest_chapter_id']) && !empty($story['latest_chapter_number'])): ?>
                                     <a href="<?= APP_URL ?>/truyen/<?= $story['id']; ?>/chuong/<?= $story['latest_chapter_id']; ?>" class="chapter-link-custom" style="text-decoration:none;">
                                         Chapter <?= (int)$story['latest_chapter_number'] ?>
@@ -62,24 +48,55 @@
             </div>
         <?php endif; ?>
     </div>
-    <?php if (!empty($totalPages) && $totalPages > 1): ?>
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-                <li class="page-item<?= ($i == ($currentPage ?? 1)) ? ' active' : '' ?>">
-                    <a class="page-link" href="?page=<?= $i ?>"><?= $i ?></a>
-                </li>
-            <?php endfor; ?>
-        </ul>
-    </nav>
-    <?php endif; ?>
 </div>
-
-<script>
-// Chỉ submit form khi bấm nút "Lọc"
-document.addEventListener('DOMContentLoaded', function() {
-    // Không cần JS tự động submit khi đổi select nữa
-    // Nếu muốn chuyển trang khi chọn thể loại, có thể giữ lại đoạn window.location.href nếu thực sự cần
-    // Nếu không, chỉ để form submit khi bấm nút
-});
-</script> 
+<?php if (!empty($totalPages) && $totalPages > 1): ?>
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center custom-pagination">
+        <li class="page-item<?= ($currentPage == 1) ? ' disabled' : '' ?>">
+            <a class="page-link" href="?page=1" tabindex="-1">&laquo;</a>
+        </li>
+        <li class="page-item<?= ($currentPage == 1) ? ' disabled' : '' ?>">
+            <a class="page-link" href="?page=<?= max(1, $currentPage-1) ?>">&lsaquo;</a>
+        </li>
+        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+            <li class="page-item<?= ($i == $currentPage) ? ' active' : '' ?>">
+                <a class="page-link" href="?page=<?= $i ?>"><?= $i ?></a>
+            </li>
+        <?php endfor; ?>
+        <li class="page-item<?= ($currentPage == $totalPages) ? ' disabled' : '' ?>">
+            <a class="page-link" href="?page=<?= min($totalPages, $currentPage+1) ?>">&rsaquo;</a>
+        </li>
+        <li class="page-item<?= ($currentPage == $totalPages) ? ' disabled' : '' ?>">
+            <a class="page-link" href="?page=<?= $totalPages ?>">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+<style>
+.custom-pagination .page-link {
+    border-radius: 50% !important;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 4px;
+    font-size: 1.25rem;
+    background: #fff;
+    color: #222;
+    border: 1px solid #eee;
+    transition: background 0.2s, color 0.2s;
+}
+.custom-pagination .page-item.active .page-link {
+    background: #ff9800;
+    color: #fff;
+    border: 1px solid #ff9800;
+}
+.custom-pagination .page-link:focus {
+    box-shadow: none;
+}
+.custom-pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+</style>
+<?php endif; ?> 

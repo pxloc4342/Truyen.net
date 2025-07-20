@@ -17,7 +17,9 @@
             ?>
             <div class="story-card">
                 <div class="cover-wrap">
-                    <img src="<?= htmlspecialchars($cover) ?>" alt="<?= htmlspecialchars($story['title']) ?>">
+                    <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>">
+                        <img src="<?= htmlspecialchars($cover) ?>" alt="<?= htmlspecialchars($story['title']) ?>">
+                    </a>
                 </div>
                 <div class="story-info">
                     <div class="story-title"> <?= htmlspecialchars($story['title']) ?> </div>

@@ -1,4 +1,5 @@
 <div class="container mt-4">
+    <a href="<?= APP_URL ?>/admin/dashboard" class="btn btn-secondary mb-3">Quay lại Dashboard</a>
     <h2>Danh sách Chapter của truyện: <span class="text-primary"><?= htmlspecialchars($story['title']) ?></span></h2>
     <a href="<?= APP_URL ?>/admin/chapters/create?story_id=<?= $story['id'] ?>" class="btn btn-success mb-3">Thêm Chapter mới</a>
     <a href="<?= APP_URL ?>/admin/chapters" class="btn btn-secondary mb-3 ms-2">Quay lại danh sách truyện</a>

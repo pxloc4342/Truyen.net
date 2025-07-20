@@ -22,6 +22,18 @@ class Story {
         );
     }
     
+    public function getByIdWithCategories($id) {
+        $story = $this->getById($id);
+        if ($story) {
+            $categories = $this->db->fetchAll(
+                "SELECT c.id, c.name FROM categories c JOIN story_category sc ON c.id = sc.category_id WHERE sc.story_id = ?",
+                [$id]
+            );
+            $story['categories'] = $categories;
+        }
+        return $story;
+    }
+    
     public function getByCategory($categoryId, $limit = null, $offset = 0) {
         $sql = "SELECT s.* FROM {$this->table} s 
                 JOIN story_category sc ON s.id = sc.story_id 

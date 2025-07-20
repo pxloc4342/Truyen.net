@@ -6,7 +6,13 @@ class StoryController extends Controller {
         $storyModel = new Story();
         $status = isset($_GET['status']) ? $_GET['status'] : '';
         $categoryId = isset($_GET['category']) ? $_GET['category'] : '';
-        $stories = $storyModel->getLatestWithFilter($status, $categoryId, 30, 0);
+        $perPage = 30;
+        $page = isset($_GET['page']) && is_numeric($_GET['page']) && $_GET['page'] > 0 ? (int)$_GET['page'] : 1;
+        $offset = ($page - 1) * $perPage;
+        $stories = $storyModel->getLatestWithFilter($status, $categoryId, $perPage, $offset);
+        // Lấy tổng số truyện để phân trang
+        $total = $this->db->fetch("SELECT COUNT(*) as count FROM stories")['count'];
+        $totalPages = ceil($total / $perPage);
         // Lấy danh sách thể loại cho bộ lọc
         $categories = $this->db->fetchAll("SELECT id, name FROM categories ORDER BY name ASC");
         $this->render('stories/index', [
@@ -14,7 +20,9 @@ class StoryController extends Controller {
             'categories' => $categories,
             'title' => 'Truyện mới cập nhật',
             'status' => $status,
-            'category' => $categoryId
+            'category' => $categoryId,
+            'currentPage' => $page,
+            'totalPages' => $totalPages
         ]);
     }
     
@@ -22,7 +30,7 @@ class StoryController extends Controller {
         $storyModel = new Story();
         require_once MODELS_PATH . '/Chapter.php';
         $chapterModel = new Chapter();
-        $story = $storyModel->getById($id);
+        $story = $storyModel->getByIdWithCategories($id);
         if (!$story) {
             $this->render('errors/404', [
                 'title' => 'Không tìm thấy truyện'
@@ -110,7 +118,7 @@ class StoryController extends Controller {
         $categories = $this->db->fetchAll("SELECT id, name FROM categories ORDER BY name ASC");
         $this->render('stories/index', [
             'stories' => $stories,
-            'title' => 'Tất cả truyện đề xuất - ' . APP_NAME,
+            'title' => 'Tất cả truyện đề xuất',
             'currentPage' => $page,
             'totalPages' => $totalPages,
             'categories' => $categories,
@@ -120,17 +128,24 @@ class StoryController extends Controller {
     }
 
     public function hot() {
+        $perPage = 30;
+        $page = isset($_GET['page']) && is_numeric($_GET['page']) && $_GET['page'] > 0 ? (int)$_GET['page'] : 1;
+        $offset = ($page - 1) * $perPage;
         $storyModel = new Story();
         $status = isset($_GET['status']) ? $_GET['status'] : '';
         $categoryId = isset($_GET['category']) ? $_GET['category'] : '';
-        $stories = $storyModel->getHot(30, $status, $categoryId);
+        $stories = $storyModel->getHot($perPage, $status, $categoryId, $offset);
+        $total = $this->db->fetch("SELECT COUNT(*) as count FROM stories WHERE is_hot = 1")['count'];
+        $totalPages = ceil($total / $perPage);
         $categories = $this->db->fetchAll("SELECT id, name FROM categories ORDER BY name ASC");
         $this->render('stories/index', [
             'stories' => $stories,
             'title' => 'Truyện hot',
             'categories' => $categories,
             'status' => $status,
-            'category' => $categoryId
+            'category' => $categoryId,
+            'currentPage' => $page,
+            'totalPages' => $totalPages
         ]);
     }
 
@@ -161,11 +176,18 @@ class StoryController extends Controller {
             $this->redirect(APP_URL . '/auth.php');
             return;
         }
+        $perPage = 30;
+        $page = isset($_GET['page']) && is_numeric($_GET['page']) && $_GET['page'] > 0 ? (int)$_GET['page'] : 1;
+        $offset = ($page - 1) * $perPage;
         $user_id = $_SESSION['user_id'];
-        $stories = $this->db->fetchAll("SELECT s.* FROM stories s JOIN favorite_stories f ON s.id = f.story_id WHERE f.user_id = ? ORDER BY f.created_at DESC", [$user_id]);
+        $stories = $this->db->fetchAll("SELECT s.* FROM stories s JOIN favorite_stories f ON s.id = f.story_id WHERE f.user_id = ? ORDER BY f.created_at DESC LIMIT $perPage OFFSET $offset", [$user_id]);
+        $total = $this->db->fetch("SELECT COUNT(*) as count FROM favorite_stories WHERE user_id = ?", [$user_id])['count'];
+        $totalPages = ceil($total / $perPage);
         $this->render('stories/favorites', [
             'stories' => $stories,
-            'title' => 'Truyện yêu thích'
+            'title' => 'Truyện yêu thích',
+            'currentPage' => $page,
+            'totalPages' => $totalPages
         ]);
     }
 
@@ -174,11 +196,31 @@ class StoryController extends Controller {
             $this->redirect(APP_URL . '/auth.php');
             return;
         }
+        $perPage = 30;
+        $page = isset($_GET['page']) && is_numeric($_GET['page']) && $_GET['page'] > 0 ? (int)$_GET['page'] : 1;
+        $offset = ($page - 1) * $perPage;
         $user_id = $_SESSION['user_id'];
-        $history = $this->db->fetchAll("SELECT h.*, s.title as story_title, s.thumbnail, c.chapter_number, c.title as chapter_title FROM user_reading_history h JOIN stories s ON h.story_id = s.id JOIN chapters c ON h.chapter_id = c.id WHERE h.user_id = ? ORDER BY h.read_at DESC LIMIT 20", [$user_id]);
+        $history = $this->db->fetchAll("SELECT h.*, s.title as story_title, s.thumbnail, c.chapter_number, c.title as chapter_title FROM user_reading_history h JOIN stories s ON h.story_id = s.id JOIN chapters c ON h.chapter_id = c.id WHERE h.user_id = ? ORDER BY h.read_at DESC LIMIT $perPage OFFSET $offset", [$user_id]);
+        $total = $this->db->fetch("SELECT COUNT(*) as count FROM user_reading_history WHERE user_id = ?", [$user_id])['count'];
+        $totalPages = ceil($total / $perPage);
         $this->render('stories/history', [
             'history' => $history,
-            'title' => 'Lịch sử đọc truyện'
+            'title' => 'Lịch sử đọc truyện',
+            'currentPage' => $page,
+            'totalPages' => $totalPages
         ]);
+    }
+
+    // Đọc chương mới nhất
+    public function readLatestChapter($id) {
+        require_once MODELS_PATH . '/Chapter.php';
+        $chapterModel = new Chapter();
+        $chapter = $this->db->fetch("SELECT id FROM chapters WHERE story_id = ? ORDER BY chapter_number DESC, id DESC LIMIT 1", [$id]);
+        $baseUrl = rtrim(APP_URL, '/');
+        if ($chapter && $chapter['id']) {
+            $this->redirect($baseUrl . "/truyen/$id/chuong/" . $chapter['id']);
+        } else {
+            $this->redirect($baseUrl . "/truyen/$id");
+        }
     }
 } 

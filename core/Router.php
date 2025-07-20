@@ -11,9 +11,9 @@ class Router {
         $uri = parse_url($uri, PHP_URL_PATH);
         
         // Loại bỏ base path nếu có
-        $basePath = dirname($_SERVER['SCRIPT_NAME']);
-        if ($basePath !== '/') {
-            $uri = str_replace($basePath, '', $uri);
+        $basePath = '/WebTruyenTranh';
+        if ($basePath !== '/' && strpos($uri, $basePath) === 0) {
+            $uri = substr($uri, strlen($basePath));
         }
         
         // Tìm route phù hợp

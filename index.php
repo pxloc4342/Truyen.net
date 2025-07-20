@@ -49,7 +49,13 @@ $router = new Router();
 $router->addRoute('/', 'HomeController@index');
 $router->addRoute('/truyen', 'StoryController@index');
 $router->addRoute('/truyen/{id}', 'StoryController@show');
+$router->addRoute('/truyen/{id}/chuong/moi-nhat', 'StoryController@readLatestChapter');
 $router->addRoute('/truyen/{story_id}/chuong/{chapter_id}', 'StoryController@chapter');
+$router->addRoute('/truyen-de-xuat', 'StoryController@allSuggested');
+$router->addRoute('/truyen-hot', 'StoryController@hot');
+$router->addRoute('/toggle-favorite', 'StoryController@toggleFavorite');
+$router->addRoute('/yeu-thich', 'StoryController@favorites');
+$router->addRoute('/lich-su-doc', 'StoryController@history');
 $router->addRoute('/the-loai', 'CategoryController@index');
 $router->addRoute('/the-loai/{id}', 'CategoryController@show');
 $router->addRoute('/tim-kiem', 'SearchController@index');
@@ -79,18 +85,11 @@ $router->addRoute('/admin/chapters/story/{story_id}', 'AdminChapterController@li
 $router->addRoute('/admin/chapters/edit/{id}', 'AdminChapterController@edit');
 $router->addRoute('/admin/chapters/update/{id}', 'AdminChapterController@update');
 
-// Thêm route mới '/truyen-de-xuat' trỏ đến StoryController@allSuggested
-$router->addRoute('/truyen-de-xuat', 'StoryController@allSuggested');
-
-// Thêm route '/truyen-hot' trỏ đến StoryController@hot
-$router->addRoute('/truyen-hot', 'StoryController@hot');
-
-// Thêm route '/toggle-favorite' và '/yeu-thich'
-$router->addRoute('/toggle-favorite', 'StoryController@toggleFavorite');
-$router->addRoute('/yeu-thich', 'StoryController@favorites');
-
-// Thêm route '/lich-su-doc' trỏ đến StoryController@history
-$router->addRoute('/lich-su-doc', 'StoryController@history');
+// Thêm route cho quản lý user thường
+$router->addRoute('/admin/users', 'AdminUserController@index');
+$router->addRoute('/admin/users/create', 'AdminUserController@create');
+$router->addRoute('/admin/users/edit/{id}', 'AdminUserController@edit');
+$router->addRoute('/admin/users/delete/{id}', 'AdminUserController@delete');
 
 // Xử lý request
 $router->dispatch();

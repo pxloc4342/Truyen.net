@@ -102,12 +102,12 @@
                             </li>
                         <?php else: ?>
                             <li class="nav-item">
-                                <a class="nav-link" href="auth.php">
+                                <a class="nav-link" href="<?= APP_URL ?>/auth.php">
                                     <i class="fas fa-sign-in-alt me-1"></i>Đăng nhập
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" href="auth.php#register">
+                                <a class="nav-link" href="<?= APP_URL ?>/auth.php#register">
                                     <i class="fas fa-user-plus me-1"></i>Đăng ký
                                 </a>
                             </li>
@@ -171,24 +171,24 @@
           <div class="col-md-6">
             <h5 class="text-white mb-3">Từ khóa</h5>
             <div class="footer-tags d-flex flex-wrap gap-2">
-              <span class="footer-badge">Truyện tranh</span>
-              <span class="footer-badge">Truyện tranh online</span>
-              <span class="footer-badge">Đọc truyện tranh</span>
-              <span class="footer-badge">Truyện tranh hot</span>
-              <span class="footer-badge">Truyện tranh hay</span>
-              <span class="footer-badge">Truyện ngôn tình</span>
-              <span class="footer-badge">Manhwa</span>
-              <span class="footer-badge">Manga</span>
-              <span class="footer-badge">Manhua</span>
-              <span class="footer-badge">truyenqq</span>
-              <span class="footer-badge">mi2manga</span>
-              <span class="footer-badge">doctruyen3q</span>
-              <span class="footer-badge">toptruyen</span>
-              <span class="footer-badge">cmanga</span>
-              <span class="footer-badge">vlogtruyen</span>
-              <span class="footer-badge">blogtruyen</span>
-              <span class="footer-badge">truyentranhaudio</span>
-              <span class="footer-badge">vcomi</span>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Truyện+tranh">Truyện tranh</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Truyện+tranh+online">Truyện tranh online</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Đọc+truyện+tranh">Đọc truyện tranh</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Truyện+tranh+hot">Truyện tranh hot</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Truyện+tranh+hay">Truyện tranh hay</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Truyện+ngôn+tình">Truyện ngôn tình</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Manhwa">Manhwa</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Manga">Manga</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=Manhua">Manhua</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=truyenqq">truyenqq</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=mi2manga">mi2manga</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=doctruyen3q">doctruyen3q</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=toptruyen">toptruyen</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=cmanga">cmanga</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=vlogtruyen">vlogtruyen</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=blogtruyen">blogtruyen</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=truyentranhaudio">truyentranhaudio</a>
+              <a class="footer-badge" href="<?= APP_URL ?>/tim-kiem?q=vcomi">vcomi</a>
             </div>
           </div>
         </div>
