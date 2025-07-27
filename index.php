@@ -84,6 +84,7 @@ $router->addRoute('/admin/chapters/store', 'AdminChapterController@store');
 $router->addRoute('/admin/chapters/story/{story_id}', 'AdminChapterController@listChapters');
 $router->addRoute('/admin/chapters/edit/{id}', 'AdminChapterController@edit');
 $router->addRoute('/admin/chapters/update/{id}', 'AdminChapterController@update');
+$router->addRoute('/admin/chapters/delete/{id}', 'AdminChapterController@delete');
 
 // Thêm route cho quản lý user thường
 $router->addRoute('/admin/users', 'AdminUserController@index');

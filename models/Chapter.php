@@ -32,4 +32,8 @@ class Chapter {
         $params[] = $id;
         return $this->db->query($sql, $params);
     }
+
+    public function delete($id) {
+        return $this->db->delete($this->table, 'id = ?', [$id]);
+    }
 } 

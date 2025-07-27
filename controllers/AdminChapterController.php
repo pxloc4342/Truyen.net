@@ -169,4 +169,32 @@ class AdminChapterController extends Controller {
             exit;
         }
     }
+
+    public function delete($id) {
+        require_once MODELS_PATH . '/Chapter.php';
+        require_once MODELS_PATH . '/ChapterImage.php';
+        $chapterModel = new Chapter();
+        $chapterImageModel = new ChapterImage();
+        $chapter = $chapterModel->getById($id);
+        if (!$chapter) {
+            http_response_code(404);
+            echo 'Chapter not found';
+            exit;
+        }
+        $story_id = $chapter['story_id'];
+        // Xóa toàn bộ ảnh vật lý và bản ghi ảnh
+        $images = $chapterImageModel->getImagesByChapter($id);
+        foreach ($images as $img) {
+            if (!empty($img['image_path'])) {
+                $file = __DIR__ . '/../' . ltrim($img['image_path'], '/');
+                if (file_exists($file)) unlink($file);
+            }
+            $chapterImageModel->deleteById($img['id']);
+        }
+        // Xóa chương
+        $chapterModel->delete($id);
+        // Chuyển hướng về danh sách chương của truyện
+        header('Location: ' . APP_URL . '/admin/chapters/story/' . $story_id);
+        exit;
+    }
 } 
