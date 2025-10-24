@@ -29,6 +29,7 @@ class CategoryController extends Controller {
             GROUP BY s.id
             ORDER BY latest_chapter_number DESC, s.created_at DESC
         ", $params);
+
         // Lấy danh sách thể loại cho bộ lọc
         $categories = $this->db->fetchAll("SELECT id, name FROM categories ORDER BY name ASC");
         $this->render('stories/index', [

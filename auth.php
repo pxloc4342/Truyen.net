@@ -4,6 +4,42 @@ require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/core/Database.php';
 $error = '';
 $success = '';
+
+// Xử lý đăng nhập
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['username'], $_POST['password']) && !isset($_POST['confirm_password'])) {
+    $username = trim($_POST['username']);
+    $password = $_POST['password'];
+    
+    if (!$username || !$password) {
+        $error = 'Vui lòng nhập đầy đủ thông tin.';
+    } else {
+        $db = Database::getInstance();
+        // Kiểm tra admin trước
+        $admin = $db->fetch("SELECT * FROM admins WHERE email = ?", [$username]);
+        if ($admin && password_verify($password, $admin['password'])) {
+            $_SESSION['admin_id'] = $admin['id'];
+            $_SESSION['admin_username'] = $admin['username'] ?? $admin['email'];
+            $_SESSION['admin_email'] = $admin['email'];
+            header('Location: /WebTruyenTranh/admin/dashboard');
+            exit;
+        }
+        
+        // Kiểm tra user
+        $user = $db->fetch("SELECT * FROM users WHERE username = ? OR email = ?", [$username, $username]);
+        if ($user && password_verify($password, $user['password'])) {
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['username'] = $user['username'];
+            $_SESSION['email'] = $user['email'];
+            header('Location: /WebTruyenTranh/');
+            exit;
+        } else {
+            $error = 'Tên đăng nhập hoặc mật khẩu không đúng.';
+            // Không chuyển hướng, để hiển thị lỗi trên cùng trang
+        }
+    }
+}
+
+// Xử lý đăng ký
 if (
     $_SERVER['REQUEST_METHOD'] === 'POST' &&
     isset($_POST['username'], $_POST['email'], $_POST['password'], $_POST['confirm_password'])
@@ -12,6 +48,7 @@ if (
     $email = trim($_POST['email']);
     $password = $_POST['password'];
     $confirm = $_POST['confirm_password'];
+    
     if (!$username || !$email || !$password || !$confirm) {
         $error = 'Vui lòng nhập đầy đủ thông tin.';
     } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -20,17 +57,38 @@ if (
         $error = 'Mật khẩu nhập lại không khớp.';
     } else {
         $db = Database::getInstance();
-        $user = $db->fetch("SELECT * FROM users WHERE username = ? OR email = ?", [$username, $email]);
-        if ($user) {
-            $error = 'Tên đăng nhập hoặc email đã được sử dụng.';
+        
+        // Kiểm tra username đã tồn tại
+        $existingUser = $db->fetch("SELECT * FROM users WHERE username = ?", [$username]);
+        if ($existingUser) {
+            $error = 'Tên đăng nhập đã được sử dụng.';
         } else {
-            $hash = password_hash($password, PASSWORD_DEFAULT);
-            $db->insert('users', [
-                'username' => $username,
-                'email' => $email,
-                'password' => $hash
-            ]);
-            $success = 'Đăng ký thành công! Bạn có thể đăng nhập.';
+            // Kiểm tra email đã tồn tại
+            $existingEmail = $db->fetch("SELECT * FROM users WHERE email = ?", [$email]);
+            if ($existingEmail) {
+                $error = 'Email đã được sử dụng.';
+            } else {
+                // Tạo user mới
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                $result = $db->insert('users', [
+                    'username' => $username,
+                    'email' => $email,
+                    'password' => $hash
+                ]);
+                
+                if ($result) {
+                    // Tự động đăng nhập sau khi đăng ký thành công
+                    $_SESSION['user_id'] = $result;
+                    $_SESSION['username'] = $username;
+                    $_SESSION['email'] = $email;
+                    
+                    // Chuyển hướng về trang chủ
+                    header('Location: /WebTruyenTranh/');
+                    exit;
+                } else {
+                    $error = 'Có lỗi xảy ra khi tạo tài khoản.';
+                }
+            }
         }
     }
 }
@@ -76,9 +134,9 @@ if (
                   <div class="center-wrap">
                     <div class="section text-center">
                       <h4 class="mb-4 pb-3">Đăng nhập</h4>
-                      <form method="POST" action="dang-nhap">
+                      <form method="POST" action="">
                         <div class="form-group">
-                          <input type="text" class="form-style" name="username" placeholder="Tên đăng nhập hoặc Email" required>
+                          <input type="text" class="form-style" name="username" placeholder="Email đăng nhập" required>
                           <i class="input-icon uil uil-at"></i>
                         </div>  
                         <div class="form-group mt-2">
@@ -150,6 +208,12 @@ if (
   if (window.location.hash === '#register') {
     regLogCheckbox.checked = true;
   }
+  
+  // Nếu có lỗi đăng nhập, đảm bảo hiển thị tab đăng nhập
+  <?php if ($error && !isset($_POST['confirm_password'])): ?>
+    regLogCheckbox.checked = false;
+  <?php endif; ?>
+  
   updateTabShadow();
 </script>
 </body>

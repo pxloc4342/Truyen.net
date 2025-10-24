@@ -57,7 +57,12 @@ class Controller {
             if (strpos($url, '/') !== 0) {
                 $url = '/' . $url;
             }
-            header('Location: ' . APP_URL . $url);
+            // Kiểm tra nếu URL đã chứa APP_URL thì không thêm nữa
+            if (strpos($url, APP_URL) === 0) {
+                header('Location: ' . $url);
+            } else {
+                header('Location: ' . APP_URL . $url);
+            }
         }
         exit;
     }

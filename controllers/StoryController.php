@@ -151,24 +151,23 @@ class StoryController extends Controller {
 
     public function toggleFavorite() {
         if (empty($_SESSION['user_id']) || empty($_POST['story_id'])) {
-            $this->redirect(APP_URL . '/auth.php');
+            $this->json(['success' => false, 'message' => 'Vui lòng đăng nhập']);
             return;
         }
         $user_id = $_SESSION['user_id'];
         $story_id = (int)$_POST['story_id'];
         $favorite = $this->db->fetch("SELECT * FROM favorite_stories WHERE user_id = ? AND story_id = ?", [$user_id, $story_id]);
+        
         if ($favorite) {
             $this->db->delete('favorite_stories', 'user_id = ? AND story_id = ?', [$user_id, $story_id]);
-            $_SESSION['favorite_message'] = 'Đã xóa khỏi danh sách yêu thích.';
+            $this->json(['success' => true, 'is_favorite' => false, 'message' => 'Đã xóa khỏi danh sách yêu thích']);
         } else {
             $this->db->insert('favorite_stories', [
                 'user_id' => $user_id,
                 'story_id' => $story_id
             ]);
-            $_SESSION['favorite_message'] = 'Đã thêm vào danh sách yêu thích.';
+            $this->json(['success' => true, 'is_favorite' => true, 'message' => 'Đã thêm vào danh sách yêu thích']);
         }
-        $redirect = $_POST['redirect'] ?? ($_SERVER['HTTP_REFERER'] ?? (APP_URL . '/'));
-        $this->redirect($redirect);
     }
 
     public function favorites() {

@@ -69,13 +69,9 @@
         </a>
       </div>
       <?php if (!empty($_SESSION['user_id'])): ?>
-        <form method="post" action="<?= APP_URL ?>/toggle-favorite" style="display:inline;">
-          <input type="hidden" name="story_id" value="<?= $story['id'] ?>">
-          <input type="hidden" name="redirect" value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">
-          <button type="submit" name="toggle_favorite" style="background:<?= !empty($story['is_favorite']) ? '#fff' : '#ff5e62' ?>;color:<?= !empty($story['is_favorite']) ? '#ff5e62' : '#fff' ?>;border:2px solid <?= !empty($story['is_favorite']) ? '#ff5e62' : 'transparent' ?>;padding:6px 18px;border-radius:8px;font-weight:600;box-shadow:0 2px 8px rgba(255,94,98,0.08);margin-bottom:12px;transition:background 0.2s, border 0.2s;">
-            <?= !empty($story['is_favorite']) ? 'Đã yêu thích' : 'Yêu thích' ?>
-          </button>
-        </form>
+        <button type="button" id="favorite-btn" data-story-id="<?= $story['id'] ?>" data-is-favorite="<?= !empty($story['is_favorite']) ? '1' : '0' ?>" style="background:<?= !empty($story['is_favorite']) ? '#fff' : '#ff5e62' ?>;color:<?= !empty($story['is_favorite']) ? '#ff5e62' : '#fff' ?>;border:2px solid <?= !empty($story['is_favorite']) ? '#ff5e62' : 'transparent' ?>;padding:6px 18px;border-radius:8px;font-weight:600;box-shadow:0 2px 8px rgba(255,94,98,0.08);margin-bottom:12px;transition:background 0.2s, border 0.2s;cursor:pointer;">
+          <?= !empty($story['is_favorite']) ? 'Đã yêu thích' : 'Yêu thích' ?>
+        </button>
       <?php else: ?>
         <button type="button" onclick="alert('Bạn cần đăng nhập để sử dụng tính năng này!')" style="background:#ff5e62;color:#fff;border:none;padding:6px 18px;border-radius:8px;font-weight:600;box-shadow:0 2px 8px rgba(255,94,98,0.08);margin-bottom:12px;transition:background 0.2s;">Yêu thích</button>
       <?php endif; ?>
@@ -162,4 +158,53 @@ btn.addEventListener('click', function() {
   }
   expanded = !expanded;
 });
+
+// Xử lý nút yêu thích với AJAX
+const favoriteBtn = document.getElementById('favorite-btn');
+if (favoriteBtn) {
+  favoriteBtn.addEventListener('click', function() {
+    const storyId = this.getAttribute('data-story-id');
+    const isFavorite = this.getAttribute('data-is-favorite') === '1';
+    
+    // Disable button temporarily
+    this.disabled = true;
+    this.style.opacity = '0.6';
+    
+    // Send AJAX request
+    fetch('<?= APP_URL ?>/toggle-favorite', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: 'story_id=' + storyId
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Update button appearance
+        if (data.is_favorite) {
+          this.style.background = '#fff';
+          this.style.color = '#ff5e62';
+          this.style.border = '2px solid #ff5e62';
+          this.textContent = 'Đã yêu thích';
+          this.setAttribute('data-is-favorite', '1');
+        } else {
+          this.style.background = '#ff5e62';
+          this.style.color = '#fff';
+          this.style.border = '2px solid transparent';
+          this.textContent = 'Yêu thích';
+          this.setAttribute('data-is-favorite', '0');
+        }
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    })
+    .finally(() => {
+      // Re-enable button
+      this.disabled = false;
+      this.style.opacity = '1';
+    });
+  });
+}
 </script> 

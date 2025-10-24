@@ -29,7 +29,7 @@
                 <!-- Logo -->
                 <a class="navbar-brand fw-bold text-primary" href="<?= APP_URL ?>/">
                     <span class="logo-text" style="font-size:2.1rem; font-weight:700; letter-spacing:1px;">
-                        <span style="color:#1ec6f7;">Truyen</span><span style="color:#ffb300;">.net</span>
+                        <span style="color:#004E92;">Truyen</span><span style="color:#ffb300;">.net</span>
                     </span>
                 </a>
                 
@@ -93,7 +93,7 @@
                                     <i class="fas fa-user-circle me-1"></i><?= htmlspecialchars($_SESSION['username']) ?>
                                 </a>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="/profile">Hồ sơ</a></li>
+                                    <li><a class="dropdown-item" href="<?= APP_URL ?>/profile">Hồ sơ</a></li>
                                     <li><a class="dropdown-item" href="<?= APP_URL ?>/yeu-thich">Yêu thích</a></li>
                                     <li><a class="dropdown-item" href="<?= APP_URL ?>/lich-su-doc">Lịch sử đọc truyện</a></li>
                                     <li><hr class="dropdown-divider"></li>
@@ -151,7 +151,7 @@
           <div class="col-md-6 mb-4 mb-md-0">
             <div class="d-flex align-items-center mb-3">
               <span class="footer-logo fw-bold" style="font-size:2rem;">
-                <span style="color:#1ec6f7;">Truyen</span><span style="color:#ffb300;">.net</span>
+                <span style="color:#004E92;">Truyen</span><span style="color:#ffb300;">.net</span>
               </span>
             </div>
             <ul class="list-unstyled text-light small mb-3">
@@ -194,7 +194,7 @@
         </div>
       </div>
       <button id="backToTop" class="btn btn-outline-light rounded-3 shadow-sm position-fixed" style="right:24px;bottom:24px;z-index:999;display:none;">
-        <i class="fas fa-chevron-up" style="color:#1ec6f7;"></i>
+        <i class="fas fa-chevron-up" style="color:#004E92;"></i>
       </button>
     </footer>
     <style>
@@ -226,25 +226,25 @@
         cursor: pointer;
       }
       .footer-badge:hover {
-        background: #1ec6f7;
+        background: #004E92;
         color: #232323;
-        border-color: #1ec6f7;
+        border-color: #004E92;
       }
       #backToTop {
         background: #232323;
-        border: 1px solid #1ec6f7;
+        border: 1px solid #004E92;
         transition: background 0.2s;
       }
       #backToTop:hover {
-        background: #1ec6f7;
-        border-color: #1ec6f7;
+        background: #004E92;
+        border-color: #004E92;
       }
       @media (max-width: 768px) {
         .footer-custom { border-radius: 0; }
         .footer-logo { font-size: 1.3rem; }
       }
       .navbar.bg-white {
-        background: linear-gradient(45deg, #667eea, #764ba2) !important;
+        background: linear-gradient(45deg, #00A389, #004E92) !important;
         box-shadow: 0 2px 10px rgba(0,0,0,0.1);
       }
       .navbar .navbar-brand, .navbar .nav-link, .navbar .dropdown-item {

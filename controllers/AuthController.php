@@ -2,10 +2,12 @@
 class AuthController extends Controller {
     public function login() {
         if ($this->isPost()) {
-            $username = $this->getPost('username');
+            $name = $this->getPost('name');
+            $email = $this->getPost('email');
             $password = $this->getPost('password');
+            
             // Kiểm tra admin trước
-            $admin = $this->db->fetch("SELECT * FROM admins WHERE username = ?", [$username]);
+            $admin = $this->db->fetch("SELECT * FROM admins WHERE username = ? OR email = ?", [$name, $email]);
             if ($admin) {
                 if (password_verify($password, $admin['password'])) {
                     $_SESSION['admin_id'] = $admin['id'];
@@ -15,8 +17,9 @@ class AuthController extends Controller {
                     exit;
                 }
             }
+            
             // Kiểm tra user
-            $user = $this->db->fetch("SELECT * FROM users WHERE username = ? OR email = ?", [$username, $username]);
+            $user = $this->db->fetch("SELECT * FROM users WHERE username = ? OR email = ?", [$name, $email]);
             if ($user && password_verify($password, $user['password'])) {
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['username'] = $user['username'];
@@ -24,7 +27,7 @@ class AuthController extends Controller {
                 $this->redirect(APP_URL . '/');
                 exit;
             } else {
-                $_SESSION['error_message'] = 'Tài khoản hoặc mật khẩu không đúng.';
+                $_SESSION['error_message'] = 'Tên, email hoặc mật khẩu không đúng.';
                 $this->redirect(APP_URL . '/auth.php');
                 exit;
             }

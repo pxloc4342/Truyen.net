@@ -21,13 +21,9 @@
                 <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>" class="btn btn-outline-primary btn-xs d-flex align-items-center px-2 py-1" style="font-size:0.92rem;">
                   <i class="fas fa-book-open me-1"></i> Đọc
                 </a>
-                <form method="post" action="<?= APP_URL ?>/toggle-favorite" class="m-0 p-0">
-                  <input type="hidden" name="story_id" value="<?= $story['id'] ?>">
-                  <input type="hidden" name="redirect" value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>">
-                  <button type="submit" class="btn btn-outline-danger btn-xs d-flex align-items-center px-2 py-1" style="font-size:0.92rem;">
-                    <i class="fas fa-trash-alt me-1"></i> Xóa
-                  </button>
-                </form>
+                <button type="button" class="btn btn-outline-danger btn-xs d-flex align-items-center px-2 py-1 remove-favorite-btn" data-story-id="<?= $story['id'] ?>" style="font-size:0.92rem;">
+                  <i class="fas fa-trash-alt me-1"></i> Xóa
+                </button>
               </div>
             </div>
           </div>
@@ -35,4 +31,50 @@
       <?php endforeach; ?>
     </div>
   <?php endif; ?>
-</div> 
+</div>
+
+<script>
+// Xử lý nút xóa yêu thích với AJAX
+document.querySelectorAll('.remove-favorite-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const storyId = this.getAttribute('data-story-id');
+    const storyCard = this.closest('.col-xl-2');
+    
+    // Disable button temporarily
+    this.disabled = true;
+    this.style.opacity = '0.6';
+    
+    // Send AJAX request
+    fetch('<?= APP_URL ?>/toggle-favorite', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: 'story_id=' + storyId
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Remove the story card from the page
+        storyCard.remove();
+        
+        // Check if there are no more stories
+        const remainingStories = document.querySelectorAll('.col-xl-2');
+        if (remainingStories.length === 0) {
+          // Show message if no stories left
+          const container = document.querySelector('.container');
+          container.innerHTML = '<div class="alert alert-info">Bạn chưa lưu truyện nào vào mục yêu thích.</div>';
+        }
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+    })
+    .finally(() => {
+      // Re-enable button
+      this.disabled = false;
+      this.style.opacity = '1';
+    });
+  });
+});
+</script> 

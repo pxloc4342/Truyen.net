@@ -28,7 +28,7 @@ body {
 }
 
 .header {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%) !important;
+    background: linear-gradient(90deg, #00A389 0%, #004E92 100%) !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
     position: sticky;
@@ -43,7 +43,7 @@ body {
 }
 
 .navbar-brand {
-    color: #667eea !important;
+    color: #004E92 !important;
 }
 
 .navbar-nav .nav-link {
@@ -52,7 +52,7 @@ body {
 
 .navbar-nav .nav-link:hover,
 .navbar-nav .nav-link.active {
-    color: #667eea !important;
+    color: #004E92 !important;
 }
 
 /* Large Search Bar */
@@ -95,14 +95,14 @@ body {
 .search-form .btn {
     border: none;
     padding: 8px 18px;
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     color: white;
     font-size: 1rem;
     transition: all 0.3s ease;
 }
 
 .search-form .btn:hover {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     transform: translateX(2px);
 }
 
@@ -115,7 +115,7 @@ body {
 
 /* ===== HERO SECTION ===== */
 .hero-section {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     color: white;
     padding: 18px 0;
     text-align: center;
@@ -271,7 +271,7 @@ body {
 }
 
 .section-header .badge {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     color: white;
     padding: 8px 16px;
     border-radius: 20px;
@@ -289,11 +289,11 @@ body {
 }
 
 .swiper-pagination-bullet {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
 }
 
 .swiper-pagination-bullet-active {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
 }
 
 .swiper-button-prev,
@@ -365,7 +365,7 @@ body {
     text-decoration: none;
 }
 .category-pill:hover {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     color: white;
     text-decoration: none;
 }
@@ -423,7 +423,7 @@ body {
 }
 
 .footer-links a:hover {
-    color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%) !important;
+    color: linear-gradient(90deg, #004E92 0%, #004E92 100%) !important;
 }
 
 /* ===== RESPONSIVE ===== */
@@ -483,14 +483,14 @@ body {
 
 /* ===== UTILITIES ===== */
 .text-gradient {
-    background: linear-gradient(45deg, #667eea, #764ba2);
+    background: linear-gradient(45deg, #004E92, #004E92);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
 }
 
 .bg-gradient-primary {
-    background: linear-gradient(45deg, #667eea, #764ba2);
+    background: linear-gradient(45deg, #004E92, #004E92);
 }
 
 .shadow-custom {
@@ -574,12 +574,12 @@ body {
 
 /* Custom button styles */
 .btn-primary {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     border: none;
 }
 
 .btn-primary:hover {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     transform: translateY(-1px);
 }
 
@@ -655,7 +655,7 @@ body {
 
 /* Search form */
 .form-control:focus {
-    border-color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    border-color: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
 }
 
@@ -670,8 +670,8 @@ footer {
 }
 
 .pagination .page-item.active .page-link {
-    background-color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
-    border-color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background-color: linear-gradient(90deg, #004E92 0%, #004E92 100%);
+    border-color: linear-gradient(90deg, #004E92 0%, #004E92 100%);
 }
 
 /* Alert customizations */
@@ -683,7 +683,7 @@ footer {
 
 /* Badge customizations */
 .badge-primary {
-    background-color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background-color: linear-gradient(90deg, #004E92 0%, #004E92 100%);
 }
 
 /* Tooltip customizations */
@@ -698,7 +698,7 @@ footer {
 /* ===== LOGIN FORM ===== */
 .login-container {
     min-height: 100vh;
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     padding: 2rem 0;
 }
 
@@ -722,7 +722,7 @@ footer {
 }
 
 .login-header {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     color: white;
     padding: 3rem 2rem 2rem;
     text-align: center;
@@ -803,7 +803,7 @@ footer {
 }
 
 .btn-login {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     border: none;
     color: white;
     padding: 0.75rem 2rem;
@@ -815,15 +815,15 @@ footer {
 }
 
 .btn-login:hover {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     transform: translateY(-2px);
     box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
     color: white;
 }
 
 .form-check-input:checked {
-    background-color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
-    border-color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    background-color: linear-gradient(90deg, #004E92 0%, #004E92 100%);
+    border-color: linear-gradient(90deg, #004E92 0%, #004E92 100%);
 }
 
 .form-check-label {
@@ -890,7 +890,7 @@ footer {
 .btn-google:hover {
     background: #f8f9fa;
     color: #333;
-    border-color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+    border-color: linear-gradient(90deg, #004E92 0%, #004E92 100%);
     transform: translateY(-2px);
     box-shadow: 0 4px 15px rgba(0,0,0,0.1);
 }
@@ -1029,7 +1029,7 @@ footer {
 .dropdown-item.active,
 .dropdown-item.fw-bold,
 .dropdown-item.text-primary {
-    color: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%) !important;
+    color: linear-gradient(90deg, #004E92 0%, #004E92 100%) !important;
     background: #e3eafe !important;
     font-weight: 700;
 }
@@ -1130,18 +1130,18 @@ body.dark-mode .dropdown-item.active {
     padding: 0 !important;
 }
 
-/* Đổi gradient sidebar, dashboard header, ... sang gradient xanh */
+/* Đổi gradient sidebar, dashboard header, ... sang gradient xanh lá */
 .sidebar, .sidebar-menu, .sidebar-header, .dashboard-header, .dashboard-topbar, .admin-sidebar, .admin-panel, .bg-primary-gradient, .bg-gradient-primary {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%) !important;
+    background: linear-gradient(90deg, #00A389 0%, #004E92 100%) !important;
 }
 
-/* Đổi các background-color tím sang xanh */
+/* Đổi các background-color tím sang xanh lá */
 .sidebar, .sidebar-menu, .sidebar-header, .admin-sidebar, .admin-panel {
-    background-color: #2D82B5 !important;
+    background-color: #00A389 !important;
 }
 
 .bg-primary-gradient, .btn-primary-gradient, .btn-gradient, .chapter-list-btn, .chapter-dropdown-btn {
-    background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%) !important;
+    background: linear-gradient(90deg, #00A389 0%, #004E92 100%) !important;
     color: #fff !important;
 }
 
@@ -1233,7 +1233,7 @@ body.dark-mode .search-form .form-control {
 }
 body.dark-mode .search-form .form-control:focus {
   border: none !important;
-  box-shadow: 0 0 0 1.5px #1ec6f7 !important;
+  box-shadow: 0 0 0 1.5px #004E92 !important;
 }
 body.dark-mode .search-form .btn {
   border-radius: 0 24px 24px 0 !important;
@@ -1284,13 +1284,13 @@ body.dark-mode .search-form .form-control {
   color: #fff !important;
 }
 body.dark-mode .search-form .form-control:focus {
-  border: 2px solid #1ec6f7 !important;
+  border: 2px solid #004E92 !important;
   background: #23272b !important;
   color: #fff !important;
 }
 body.dark-mode .btn-primary {
-  background: #1ec6f7 !important;
-  border-color: #1ec6f7 !important;
+  background: #004E92 !important;
+  border-color: #004E92 !important;
   color: #23272b !important;
 }
 body.dark-mode .btn-outline-light {
@@ -1318,7 +1318,7 @@ body.dark-mode .footer-badge:visited,
 body.dark-mode .footer-badge:hover,
 body.dark-mode .footer-badge:active,
 body.dark-mode .footer-badge:focus {
-  background: #1ec6f7;
+  background: #004E92;
   color: #222;
   text-decoration: none !important;
   border-bottom: none !important;

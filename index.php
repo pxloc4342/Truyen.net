@@ -92,6 +92,10 @@ $router->addRoute('/admin/users/create', 'AdminUserController@create');
 $router->addRoute('/admin/users/edit/{id}', 'AdminUserController@edit');
 $router->addRoute('/admin/users/delete/{id}', 'AdminUserController@delete');
 
+// Thêm route cho profile người dùng
+$router->addRoute('/profile', 'ProfileController@index');
+$router->addRoute('/profile/change-password', 'ProfileController@changePassword');
+
 // Xử lý request
 $router->dispatch();
 ?> 

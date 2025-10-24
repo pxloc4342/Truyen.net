@@ -13,7 +13,7 @@
     <style>
         .sidebar {
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #00A389 0%, #004E92 100%);
         }
         
         .sidebar .nav-link {
@@ -60,7 +60,7 @@
         }
         
         .bg-primary-gradient {
-            background: linear-gradient(45deg, #667eea, #764ba2);
+            background: linear-gradient(45deg, #00A389, #004E92);
         }
         
         .bg-success-gradient {
@@ -130,7 +130,7 @@
             <!-- Main Content -->
             <div class="col-md-9 col-lg-10 main-content">
                 <!-- Top Navbar -->
-                <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm" style="background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%) !important;">
+                <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm" style="background: linear-gradient(90deg, #00A389 0%, #004E92 100%) !important;">
                     <div class="container-fluid">
                         <span class="navbar-brand">Dashboard</span>
                         <div class="navbar-nav ms-auto">

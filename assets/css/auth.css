@@ -10,17 +10,17 @@ a:hover {
 	text-decoration: none;
 }
 .link {
-  color: #2D82B5;
+  color: #004E92;
 }
 .link:hover {
-  color: #53A6D8;
+  color: #004E92;
 }
 p {
   font-weight: 500;
   font-size: 14px;
 }
 h4, h6 span {
-  color: #2D82B5;
+  color: #004E92;
 }
 h4 {
   font-weight: 600;
@@ -52,7 +52,7 @@ display: none;
   padding: 0;
   margin: 10px auto;
   cursor: pointer;
-  background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+  background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
 }
 .checkbox:checked + label:before,
 .checkbox:not(:checked) + label:before{
@@ -180,14 +180,14 @@ display: none;
   display: -ms-inline-flexbox;
   display: inline-flex;
   align-items: center;
-  background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%);
+  background: linear-gradient(90deg, #004E92 0%, #004E92 100%);
   color: #fff;
   border: none;
 }
 .btn:hover{  
-  background: #2D82B5;
+  background: #004E92;
   color: #fff;
-  box-shadow: 0 8px 24px 0 #53A6D8;
+  box-shadow: 0 8px 24px 0 #004E92;
 }
 .tab-box {
   display: inline-block;
@@ -202,7 +202,7 @@ display: none;
   background: rgba(200,200,200,0.15);
   border-radius: 8px;
   padding: 6px 16px;
-  color: #2D82B5 !important;
+  color: #004E92 !important;
   box-shadow: 0 2px 8px rgba(100,100,100,0.10);
 }
 .login-form .form-control {
@@ -214,14 +214,14 @@ display: none;
 }
 .btn-home {
   background: #fff !important;
-  color: #2D82B5 !important;
+  color: #004E92 !important;
   border-radius: 8px !important;
-  border: 1px solid #2D82B5 !important;
+  border: 1px solid #004E92 !important;
   transition: background 0.2s, color 0.2s;
   box-shadow: none !important;
 }
 .btn-home:hover, .btn-home:focus {
-  background: linear-gradient(90deg, #2D82B5 0%, #53A6D8 100%) !important;
+  background: linear-gradient(90deg, #004E92 0%, #004E92 100%) !important;
   color: #fff !important;
   box-shadow: none !important;
 } 
