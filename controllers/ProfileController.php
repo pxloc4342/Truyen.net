@@ -52,11 +52,12 @@ class ProfileController extends Controller {
                     'avatar' => $avatar_path
                 ], 'id = ?', [$user_id]);
                 
-                $message = 'Cập nhật thông tin thành công!';
-                $message_type = 'success';
+                $_SESSION['profile_message'] = 'Cập nhật thông tin thành công!';
+                $_SESSION['profile_message_type'] = 'success';
                 
-                // Reload user data
-                $user = $this->db->fetch("SELECT * FROM users WHERE id = ?", [$user_id]);
+                // Redirect để hiển thị thông tin mới
+                $this->redirect(APP_URL . '/profile');
+                return;
             }
         }
         
@@ -70,6 +71,14 @@ class ProfileController extends Controller {
         if (!empty($user['avatar'])) $completed_fields++;
         
         $completion_percentage = round(($completed_fields / $total_fields) * 100);
+        
+        // Lấy thông báo từ session
+        $message = $_SESSION['profile_message'] ?? $message;
+        $message_type = $_SESSION['profile_message_type'] ?? $message_type;
+        
+        // Xóa thông báo sau khi hiển thị
+        unset($_SESSION['profile_message']);
+        unset($_SESSION['profile_message_type']);
         
         $this->render('profile/index', [
             'user' => $user,
@@ -107,10 +116,18 @@ class ProfileController extends Controller {
         $filename = 'avatar_' . $_SESSION['user_id'] . '_' . time() . '.' . $extension;
         $filepath = $upload_dir . $filename;
         
+        // Debug: Log thông tin upload
+        error_log("Upload file: " . $file['name']);
+        error_log("Upload path: " . $filepath);
+        error_log("File size: " . $file['size']);
+        error_log("File type: " . $file_type);
+        
         // Upload file
         if (move_uploaded_file($file['tmp_name'], $filepath)) {
+            error_log("Upload success: " . $filepath);
             return ['success' => true, 'path' => $filepath];
         } else {
+            error_log("Upload failed: " . $filepath);
             return ['success' => false, 'message' => 'Không thể upload file. Vui lòng thử lại.'];
         }
     }

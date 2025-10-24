@@ -88,9 +88,28 @@
                                 </ul>
                             </li>
                         <?php elseif (isset($_SESSION['user_id'])): ?>
+                            <?php
+                            // Lấy thông tin user hiện tại
+                            $current_user = $this->db->fetch("SELECT * FROM users WHERE id = ?", [$_SESSION['user_id']]);
+                            $display_name = '';
+                            if (!empty($current_user['first_name']) && !empty($current_user['last_name'])) {
+                                $display_name = $current_user['first_name'] . ' ' . $current_user['last_name'];
+                            } elseif (!empty($current_user['first_name'])) {
+                                $display_name = $current_user['first_name'];
+                            } elseif (!empty($current_user['last_name'])) {
+                                $display_name = $current_user['last_name'];
+                            } else {
+                                $display_name = $current_user['username'] ?? $_SESSION['username'];
+                            }
+                            ?>
                             <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                    <i class="fas fa-user-circle me-1"></i><?= htmlspecialchars($_SESSION['username']) ?>
+                                <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                                    <?php if (!empty($current_user['avatar']) && file_exists($current_user['avatar'])): ?>
+                                        <img src="<?= APP_URL . '/' . $current_user['avatar'] ?>" alt="Avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover; margin-right: 8px;">
+                                    <?php else: ?>
+                                        <i class="fas fa-user-circle me-1"></i>
+                                    <?php endif; ?>
+                                    <?= htmlspecialchars($display_name) ?>
                                 </a>
                                 <ul class="dropdown-menu">
                                     <li><a class="dropdown-item" href="<?= APP_URL ?>/profile">Hồ sơ</a></li>
