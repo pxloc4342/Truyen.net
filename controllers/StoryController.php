@@ -29,7 +29,10 @@ class StoryController extends Controller {
     public function show($id) {
         $storyModel = new Story();
         require_once MODELS_PATH . '/Chapter.php';
+        require_once MODELS_PATH . '/Comment.php';
         $chapterModel = new Chapter();
+        $commentModel = new Comment();
+        
         $story = $storyModel->getByIdWithCategories($id);
         if (!$story) {
             $this->render('errors/404', [
@@ -37,15 +40,41 @@ class StoryController extends Controller {
             ]);
             return;
         }
+        
+        // Xử lý thêm bình luận nếu có POST
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['comment_content'])) {
+            if (empty($_SESSION['user_id'])) {
+                $_SESSION['error_message'] = 'Vui lòng đăng nhập để bình luận!';
+            } else {
+                $commentModel->create([
+                    'user_id' => $_SESSION['user_id'],
+                    'story_id' => $id,
+                    'chapter_id' => null,
+                    'parent_id' => null,
+                    'content' => trim($_POST['comment_content']),
+                    'is_approved' => 1
+                ]);
+                $_SESSION['success_message'] = 'Bình luận của bạn đã được gửi!';
+            }
+            // Redirect để tránh resubmit form
+            $this->redirect(APP_URL . '/truyen/' . $id);
+            return;
+        }
+        
         // Gán trạng thái yêu thích nếu đã đăng nhập
         if (!empty($_SESSION['user_id'])) {
             $isFav = $this->db->fetch("SELECT 1 FROM favorite_stories WHERE user_id = ? AND story_id = ?", [$_SESSION['user_id'], $id]);
             $story['is_favorite'] = (bool)$isFav;
         }
         $chapters = $chapterModel->getByStoryId($id);
+        
+        // Lấy danh sách bình luận
+        $comments = $commentModel->getByStoryId($id);
+        
         $this->render('stories/show', [
             'story' => $story,
             'chapters' => $chapters,
+            'comments' => $comments,
             'title' => $story['title']
         ]);
     }
@@ -220,6 +249,49 @@ class StoryController extends Controller {
             $this->redirect($baseUrl . "/truyen/$id/chuong/" . $chapter['id']);
         } else {
             $this->redirect($baseUrl . "/truyen/$id");
+        }
+    }
+
+    // Xóa bình luận (admin hoặc chính người dùng)
+    public function deleteComment($comment_id) {
+        // Kiểm tra đăng nhập
+        if (empty($_SESSION['admin_id']) && empty($_SESSION['user_id'])) {
+            http_response_code(403);
+            $this->json(['success' => false, 'message' => 'Bạn cần đăng nhập để thực hiện hành động này']);
+            return;
+        }
+        
+        require_once MODELS_PATH . '/Comment.php';
+        $commentModel = new Comment();
+        
+        // Lấy thông tin bình luận
+        $comment = $commentModel->getById($comment_id);
+        
+        if (!$comment) {
+            http_response_code(404);
+            $this->json(['success' => false, 'message' => 'Không tìm thấy bình luận']);
+            return;
+        }
+        
+        // Kiểm tra quyền xóa
+        $isAdmin = !empty($_SESSION['admin_id']);
+        $isOwner = !empty($_SESSION['user_id']) && $comment['user_id'] == $_SESSION['user_id'];
+        
+        if (!$isAdmin && !$isOwner) {
+            http_response_code(403);
+            $this->json(['success' => false, 'message' => 'Bạn không có quyền xóa bình luận này']);
+            return;
+        }
+        
+        // Xóa bình luận
+        $result = $commentModel->delete($comment_id);
+        
+        if ($result) {
+            $_SESSION['success_message'] = 'Đã xóa bình luận thành công!';
+            $this->json(['success' => true, 'message' => 'Đã xóa bình luận thành công']);
+        } else {
+            http_response_code(500);
+            $this->json(['success' => false, 'message' => 'Không thể xóa bình luận']);
         }
     }
 } 

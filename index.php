@@ -56,6 +56,7 @@ $router->addRoute('/truyen-hot', 'StoryController@hot');
 $router->addRoute('/toggle-favorite', 'StoryController@toggleFavorite');
 $router->addRoute('/yeu-thich', 'StoryController@favorites');
 $router->addRoute('/lich-su-doc', 'StoryController@history');
+$router->addRoute('/binh-luan/xoa/{comment_id}', 'StoryController@deleteComment');
 $router->addRoute('/the-loai', 'CategoryController@index');
 $router->addRoute('/the-loai/{id}', 'CategoryController@show');
 $router->addRoute('/tim-kiem', 'SearchController@index');

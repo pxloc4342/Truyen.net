@@ -97,7 +97,7 @@
               <tr>
                 <td><?= $i+1 ?></td>
                 <td>
-                  <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>/chuong/<?= $chapter['id'] ?>">
+                  <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>/chuong/<?= $chapter['id'] ?>" style="color: black; text-decoration: none;">
                     <?= htmlspecialchars($chapter['title'] ?: 'Chương ' . ($i+1)) ?>
                   </a>
                 </td>
@@ -117,26 +117,118 @@
 </div>
 
 <!-- Form bình luận -->
-<div class="container mt-4">
+<div class="container mt-5">
   <div class="row justify-content-center">
-    <div class="col-lg-8 col-md-10">
-      <div class="card shadow-sm border-0 rounded-4">
+    <div class="col-lg-10 col-md-12">
+      <!-- Thông báo -->
+      <?php if (!empty($_SESSION['success_message'])): ?>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="fas fa-check-circle me-2"></i><?= htmlspecialchars($_SESSION['success_message']) ?>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <?php unset($_SESSION['success_message']); ?>
+      <?php endif; ?>
+      
+      <?php if (!empty($_SESSION['error_message'])): ?>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="fas fa-exclamation-circle me-2"></i><?= htmlspecialchars($_SESSION['error_message']) ?>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <?php unset($_SESSION['error_message']); ?>
+      <?php endif; ?>
+      
+      <!-- Form viết bình luận -->
+      <div class="card shadow-sm border-0 rounded-4 mb-4">
         <div class="card-header bg-white border-0 rounded-top-4 pb-0">
           <h5 class="mb-0 text-primary"><i class="fas fa-comments me-2"></i>Bình luận truyện</h5>
         </div>
         <div class="card-body">
-          <form method="POST" action="" class="d-flex align-items-end gap-2">
-            <div class="flex-grow-1">
-              <label for="comment_content" class="form-label visually-hidden">Nội dung bình luận</label>
-              <div class="input-group input-group-lg">
-                <span class="input-group-text bg-white border-end-0"><i class="far fa-comment-dots text-primary"></i></span>
-                <textarea class="form-control border-start-0 rounded-end-4" id="comment_content" name="comment_content" rows="2" placeholder="Viết bình luận của bạn..." required style="resize:none;"></textarea>
+          <?php if (!empty($_SESSION['user_id'])): ?>
+            <form method="POST" action="" class="d-flex align-items-end gap-2">
+              <div class="flex-grow-1">
+                <label for="comment_content" class="form-label visually-hidden">Nội dung bình luận</label>
+                <div class="input-group input-group-lg">
+                  <span class="input-group-text bg-white border-end-0"><i class="far fa-comment-dots text-primary"></i></span>
+                  <textarea class="form-control border-start-0 rounded-end-4" id="comment_content" name="comment_content" rows="2" placeholder="Viết bình luận của bạn..." required style="resize:none;"></textarea>
+                </div>
               </div>
+              <button type="submit" class="btn btn-primary btn-lg rounded-4 px-4 shadow-sm" title="Gửi bình luận">
+                <i class="fas fa-paper-plane"></i>
+              </button>
+            </form>
+          <?php else: ?>
+            <div class="alert alert-info mb-0">
+              <i class="fas fa-info-circle me-2"></i>
+              <a href="<?= APP_URL ?>/auth.php" class="alert-link">Đăng nhập</a> để bình luận về truyện này.
             </div>
-            <button type="submit" class="btn btn-primary btn-lg rounded-4 px-4 shadow-sm" title="Gửi bình luận">
-              <i class="fas fa-paper-plane"></i>
-            </button>
-          </form>
+          <?php endif; ?>
+        </div>
+      </div>
+      
+      <!-- Danh sách bình luận -->
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-header bg-white border-0 rounded-top-4 pb-3">
+          <h5 class="mb-0 text-primary"><i class="fas fa-comments me-2"></i>Danh sách bình luận</h5>
+        </div>
+        <div class="card-body">
+          <?php if (!empty($comments)): ?>
+            <?php foreach ($comments as $comment): ?>
+              <div class="comment-item mb-4 pb-4 border-bottom">
+                <div class="d-flex align-items-start gap-3">
+                  <!-- Avatar -->
+                  <div class="flex-shrink-0">
+                    <?php 
+                      $displayName = (!empty($comment['first_name']) || !empty($comment['last_name']))
+                        ? trim(($comment['first_name'] ?? '') . ' ' . ($comment['last_name'] ?? ''))
+                        : $comment['username'];
+                      
+                      // Xử lý avatar
+                      $hasAvatar = !empty($comment['avatar']) && file_exists($comment['avatar']);
+                    ?>
+                    <?php if ($hasAvatar): ?>
+                      <img src="<?= APP_URL . '/' . $comment['avatar'] ?>" alt="Avatar" class="rounded-circle" style="width:50px; height:50px; object-fit:cover; border:2px solid #e0e0e0;">
+                    <?php else: ?>
+                      <div class="rounded-circle d-flex align-items-center justify-content-center bg-primary text-white fw-bold" style="width:50px; height:50px; border:2px solid #e0e0e0; font-size:20px;">
+                        <?= strtoupper(mb_substr($displayName, 0, 1)) ?>
+                      </div>
+                    <?php endif; ?>
+                  </div>
+                  
+                  <!-- Nội dung bình luận -->
+                  <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                      <div>
+                        <h6 class="mb-1 fw-bold"><?= htmlspecialchars($displayName) ?></h6>
+                        <small class="text-muted">
+                          <i class="far fa-clock me-1"></i>
+                          <?= date('d/m/Y H:i', strtotime($comment['created_at'])) ?>
+                        </small>
+                      </div>
+                      <?php 
+                        // Hiển thị nút xóa cho admin hoặc chính người dùng
+                        $isAdmin = !empty($_SESSION['admin_id']);
+                        $isOwner = !empty($_SESSION['user_id']) && $comment['user_id'] == $_SESSION['user_id'];
+                        
+                        if ($isAdmin || $isOwner):
+                      ?>
+                        <button class="btn btn-sm btn-outline-danger delete-comment-btn" 
+                                data-comment-id="<?= $comment['id'] ?>"
+                                title="Xóa bình luận">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      <?php endif; ?>
+                    </div>
+                    <p class="mb-0 text-dark"><?= nl2br(htmlspecialchars($comment['content'])) ?></p>
+                  </div>
+                </div>
+              </div>
+            <?php endforeach; ?>
+          <?php else: ?>
+            <div class="text-center py-5 text-muted">
+              <i class="far fa-comment-dots fa-3x mb-3"></i>
+              <p class="mb-0">Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+            </div>
+          <?php endif; ?>
         </div>
       </div>
     </div>
@@ -207,4 +299,63 @@ if (favoriteBtn) {
     });
   });
 }
+
+// Xử lý xóa bình luận
+document.querySelectorAll('.delete-comment-btn').forEach(btn => {
+  btn.addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    if (!confirm('Bạn có chắc chắn muốn xóa bình luận này?')) {
+      return;
+    }
+    
+    const commentId = this.getAttribute('data-comment-id');
+    const commentItem = this.closest('.comment-item');
+    
+    // Disable button
+    this.disabled = true;
+    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    
+    // Send AJAX request
+    fetch('<?= APP_URL ?>/binh-luan/xoa/' + commentId, {
+      method: 'GET',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        // Fade out và xóa phần tử
+        commentItem.style.transition = 'opacity 0.3s';
+        commentItem.style.opacity = '0';
+        setTimeout(() => {
+          commentItem.remove();
+          
+          // Kiểm tra nếu không còn bình luận nào thì hiển thị thông báo
+          const commentsContainer = document.querySelector('.card-body');
+          const comments = commentsContainer.querySelectorAll('.comment-item');
+          if (comments.length === 0) {
+            commentsContainer.innerHTML = `
+              <div class="text-center py-5 text-muted">
+                <i class="far fa-comment-dots fa-3x mb-3"></i>
+                <p class="mb-0">Chưa có bình luận nào. Hãy là người đầu tiên bình luận!</p>
+              </div>
+            `;
+          }
+        }, 300);
+      } else {
+        alert(data.message || 'Có lỗi xảy ra khi xóa bình luận');
+        this.disabled = false;
+        this.innerHTML = '<i class="fas fa-trash"></i>';
+      }
+    })
+    .catch(error => {
+      console.error('Error:', error);
+      alert('Có lỗi xảy ra khi xóa bình luận');
+      this.disabled = false;
+      this.innerHTML = '<i class="fas fa-trash"></i>';
+    });
+  });
+});
 </script> 
