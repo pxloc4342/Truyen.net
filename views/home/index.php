@@ -1,82 +1,84 @@
-<!-- Featured Stories Slider -->
-<section class="py-5 bg-light">
-    <div class="container-fluid">
-        <div class="section-header">
-            <h2>Truyện nổi bật</h2>
-        </div>
-        <div class="featured-slider">
-            <div class="swiper featured-swiper">
-                <div class="swiper-wrapper">
-                    <?php foreach ($featuredStories as $story): ?>
-                    <div class="swiper-slide">
-                        <div class="story-card">
-                            <?php if ($story['thumbnail']): ?>
-                                <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>">
-                                    <img src="<?= APP_URL . $story['thumbnail'] ?>" 
-                                         class="card-img-top" 
-                                         alt="<?= htmlspecialchars($story['title']) ?>">
+<!-- Hero Parallax Slider (from 1.jv + 2.css) -->
+<section class="hero-section">
+    <div class="hero-slider" id="heroSlider">
+        <?php foreach ($featuredStories as $index => $story): ?>
+            <?php
+                $thumbnail = !empty($story['thumbnail']) ? APP_URL . $story['thumbnail'] : APP_URL . '/assets/images/default-cover.jpg';
+                $statusText = [
+                    'ongoing' => 'Đang ra',
+                    'completed' => 'Full',
+                    'hiatus' => 'Tạm ngưng'
+                ];
+                $statusLabel = $statusText[$story['status']] ?? 'Đang ra';
+                $shortDescription = !empty($story['description'])
+                    ? mb_strimwidth(strip_tags($story['description']), 0, 170, '...', 'UTF-8')
+                    : 'Đọc ngay truyện ' . $story['title'] . ' với nội dung hấp dẫn trên Truyen.net.';
+                $categories = $this->db->fetchAll(
+                    "SELECT c.id, c.name FROM categories c 
+                     JOIN story_category sc ON c.id = sc.category_id 
+                     WHERE sc.story_id = ?",
+                    [$story['id']]
+                );
+            ?>
+            <div class="hero-slide <?= $index === 0 ? 'active' : '' ?>" data-index="<?= $index ?>">
+                <div class="hero-slide-bg" style="background-image: url('<?= $thumbnail ?>');"></div>
+                <div class="hero-slide-content">
+                    <div class="hero-slide-inner">
+                        <div class="hero-badges">
+                            <span class="hero-badge-primary">
+                                ★ <?= number_format($story['views']) ?> lượt xem
+                            </span>
+                            <span class="hero-badge-secondary">
+                                <?= $statusLabel ?>
+                            </span>
+                        </div>
+                        <h1 class="hero-title">
+                            <?= htmlspecialchars($story['title']) ?>
+                        </h1>
+                        <p class="hero-description">
+                            <?= htmlspecialchars($shortDescription) ?>
+                        </p>
+                        <div class="hero-tags">
+                            <?php $shown = 0; ?>
+                            <?php foreach ($categories as $category): ?>
+                                <?php if ($shown >= 3) break; ?>
+                                <a href="<?= APP_URL ?>/the-loai/<?= $category['id'] ?>" class="hero-tag">
+                                    <?= htmlspecialchars($category['name']) ?>
                                 </a>
-                            <?php else: ?>
-                                <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>">
-                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center">
-                                        <i class="fas fa-image fa-3x text-muted"></i>
-                                    </div>
-                                </a>
-                            <?php endif; ?>
-                            <div class="card-body">
-                                <h5 class="card-title mb-1" style="margin-bottom:0.1em !important;">
-                                    <?= htmlspecialchars($story['title']) ?>
-                                </h5>
-                                <p class="author" style="margin-bottom:0.12rem;margin-top:0;font-size:0.85em;">
-                                    <i class="fas fa-user me-1"></i><?= htmlspecialchars($story['author']) ?>
-                                </p>
-                                <div class="category-pills">
-                                    <?php
-                                    $categories = $this->db->fetchAll(
-                                        "SELECT c.id, c.name FROM categories c 
-                                         JOIN story_category sc ON c.id = sc.category_id 
-                                         WHERE sc.story_id = ?",
-                                        [$story['id']]
-                                    );
-                                    $maxCategories = 2;
-                                    $catCount = count($categories);
-                                    $displayed = 0;
-                                    foreach ($categories as $category):
-                                        if ($displayed >= $maxCategories) break;
-                                    ?>
-                                    <a href="<?= APP_URL ?>/the-loai/<?= $category['id'] ?>" class="category-pill" style="font-size:0.8em;padding:0.08em 0.38em;border-radius:6px;min-width:unset;display:inline-block;">
-                                        <?= htmlspecialchars($category['name']) ?>
-                                    </a>
-                                    <?php $displayed++; endforeach; ?>
-                                    <?php if ($catCount > $maxCategories): ?>
-                                    <span class="category-pill" style="font-size:0.8em;padding:0.08em 0.38em;border-radius:6px;min-width:unset;display:inline-block;background:#eee;color:#888;">...</span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="read-btn-wrapper">
-                                    <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>" class="btn btn-primary w-100">
-                                        <i class="fas fa-book-open me-2"></i>Đọc ngay
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="status-badge status-<?= $story['status'] ?>">
-                                <?php
-                                $statusText = [
-                                    'ongoing' => 'Đang ra',
-                                    'completed' => 'Full',
-                                    'hiatus' => 'Tạm ngưng'
-                                ];
-                                echo $statusText[$story['status']] ?? 'Đang ra';
-                                ?>
-                            </div>
+                                <?php $shown++; ?>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="hero-buttons">
+                            <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>" class="hero-btn hero-btn-primary">
+                                <i class="fas fa-book-open me-2"></i>Đọc ngay
+                            </a>
+                            <a href="<?= APP_URL ?>/truyen/<?= $story['id'] ?>/chuong/moi-nhat" class="hero-btn hero-btn-secondary">
+                                <i class="fas fa-play me-2"></i>Chương mới nhất
+                            </a>
                         </div>
                     </div>
-                    <?php endforeach; ?>
                 </div>
-                <div class="swiper-pagination"></div>
-                <div class="swiper-button-prev"></div>
-                <div class="swiper-button-next"></div>
             </div>
-        </div>
+        <?php endforeach; ?>
+
+        <?php if (!empty($featuredStories)): ?>
+            <button class="hero-nav hero-prev" type="button" aria-label="Truyện trước">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="hero-nav hero-next" type="button" aria-label="Truyện tiếp theo">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <div class="hero-dots">
+                <?php foreach ($featuredStories as $index => $story): ?>
+                    <button
+                        type="button"
+                        class="hero-dot <?= $index === 0 ? 'active' : '' ?>"
+                        data-index="<?= $index ?>"
+                        aria-label="Chuyển đến truyện <?= $index + 1 ?>"
+                    ></button>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 
@@ -235,6 +237,7 @@
 </section>
 
 <style>
+/* Giữ lại style cho suggested & latest stories */
 .suggested-slider {
     margin-top: 1.5rem;
 }
@@ -345,141 +348,133 @@
 }
 </style>
 <script>
-// Initialize Swiper for Featured Stories
+// Hero slider logic (vanilla JS, dựa trên 1.jv)
 document.addEventListener('DOMContentLoaded', function() {
-    // Kiểm tra số lượng slide
-    const slideCount = document.querySelectorAll('.featured-swiper .swiper-slide').length;
-    console.log('Số lượng slide truyện nổi bật:', slideCount);
-    const swiper = new Swiper('.featured-swiper', {
-        slidesPerView: 5,
-        slidesPerGroup: 1,
-        spaceBetween: 4,
-        loop: true,
-        autoplay: {
-            delay: 3000,
-            disableOnInteraction: false,
-            pauseOnMouseEnter: true,
-        },
-        pagination: {
-            el: '.swiper-pagination',
-            clickable: true,
-        },
-        navigation: {
-            nextEl: '.swiper-button-next',
-            prevEl: '.swiper-button-prev',
-        },
-        breakpoints: {
-            640: { slidesPerView: 2, slidesPerGroup: 1 },
-            768: { slidesPerView: 3, slidesPerGroup: 1 },
-            1024: { slidesPerView: 4, slidesPerGroup: 1 },
-            1200: { slidesPerView: 5, slidesPerGroup: 1 }
-        }
-    });
-});
+    const heroSlider = document.getElementById('heroSlider');
+    if (heroSlider) {
+        const slides = Array.from(heroSlider.querySelectorAll('.hero-slide'));
+        const dots = Array.from(heroSlider.querySelectorAll('.hero-dot'));
+        const prevBtn = heroSlider.querySelector('.hero-prev');
+        const nextBtn = heroSlider.querySelector('.hero-next');
+        let currentIndex = 0;
+        let timerId = null;
 
-// Add fade-in animation to story cards
-const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-};
-
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            entry.target.classList.add('fade-in-up');
+        function showSlide(index) {
+            if (!slides.length) return;
+            const total = slides.length;
+            currentIndex = (index + total) % total;
+            slides.forEach((slide, i) => {
+                slide.classList.toggle('active', i === currentIndex);
+            });
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentIndex);
+            });
         }
-    });
-}, observerOptions);
 
-document.querySelectorAll('.story-card').forEach(card => {
-    observer.observe(card);
-});
+        function nextSlide() {
+            showSlide(currentIndex + 1);
+        }
 
-// Nút cuộn ngang cho suggested-scroll
-const scrollRow = document.querySelector('.suggested-scroll');
-const btnLeft = document.querySelector('.scroll-left');
-const btnRight = document.querySelector('.scroll-right');
-if (scrollRow && btnLeft && btnRight) {
-    btnLeft.onclick = () => {
-        const card = scrollRow.querySelector('.col-lg-3');
-        const cards = scrollRow.querySelectorAll('.col-lg-3');
-        if (!card) return;
-        let scrollAmount = card.offsetWidth;
-        if (cards.length > 1) {
-            const gap = cards[1].offsetLeft - cards[0].offsetLeft - cards[0].offsetWidth;
-            scrollAmount += gap;
+        function prevSlide() {
+            showSlide(currentIndex - 1);
         }
-        if (scrollRow.scrollLeft <= 0) {
-            scrollRow.scrollTo({left: scrollRow.scrollWidth - scrollRow.clientWidth, behavior: 'smooth'});
-        } else {
-            scrollRow.scrollBy({left: -scrollAmount, behavior: 'smooth'});
+
+        function startAuto() {
+            stopAuto();
+            if (slides.length > 1) {
+                timerId = setInterval(nextSlide, 5000);
+            }
         }
+
+        function stopAuto() {
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
+            }
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener('click', function() {
+                nextSlide();
+                startAuto();
+            });
+        }
+
+        if (prevBtn) {
+            prevBtn.addEventListener('click', function() {
+                prevSlide();
+                startAuto();
+            });
+        }
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', function() {
+                const index = parseInt(this.getAttribute('data-index'), 10) || 0;
+                showSlide(index);
+                startAuto();
+            });
+        });
+
+        heroSlider.addEventListener('mouseenter', stopAuto);
+        heroSlider.addEventListener('mouseleave', startAuto);
+
+        showSlide(0);
+        startAuto();
+    }
+
+    // Add fade-in animation to story cards
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
     };
-    btnRight.onclick = () => {
-        const card = scrollRow.querySelector('.col-lg-3');
-        const cards = scrollRow.querySelectorAll('.col-lg-3');
-        if (!card) return;
-        let scrollAmount = card.offsetWidth;
-        if (cards.length > 1) {
-            const gap = cards[1].offsetLeft - cards[0].offsetLeft - cards[0].offsetWidth;
-            scrollAmount += gap;
-        }
-        if (scrollRow.scrollLeft >= scrollRow.scrollWidth - scrollRow.clientWidth - 2) {
-            scrollRow.scrollTo({left: 0, behavior: 'smooth'});
-        } else {
-            scrollRow.scrollBy({left: scrollAmount, behavior: 'smooth'});
-        }
-    };
-}
 
-// Initialize Swiper for Latest Stories
-const latestSwiper = new Swiper('.latest-swiper', {
-    slidesPerView: 6,
-    slidesPerGroup: 1,
-    spaceBetween: 16,
-    loop: true,
-    loopedSlides: 12,
-    centeredSlides: false,
-    navigation: {
-        nextEl: '.latest-swiper .swiper-button-next',
-        prevEl: '.latest-swiper .swiper-button-prev',
-    },
-    pagination: {
-        el: '.latest-swiper .swiper-pagination',
-        clickable: true,
-    },
-    breakpoints: {
-        640: {
-            slidesPerView: 2,
-        },
-        768: {
-            slidesPerView: 3,
-        },
-        1024: {
-            slidesPerView: 4,
-        },
-        1200: {
-            slidesPerView: 6,
-        }
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in-up');
+            }
+        });
+    }, observerOptions);
+
+    document.querySelectorAll('.story-card').forEach(card => {
+        observer.observe(card);
+    });
+
+    // Nút cuộn ngang cho suggested-scroll
+    const scrollRow = document.querySelector('.suggested-scroll');
+    const btnLeft = document.querySelector('.scroll-left');
+    const btnRight = document.querySelector('.scroll-right');
+    if (scrollRow && btnLeft && btnRight) {
+        btnLeft.onclick = () => {
+            const card = scrollRow.querySelector('.col-lg-3');
+            const cards = scrollRow.querySelectorAll('.col-lg-3');
+            if (!card) return;
+            let scrollAmount = card.offsetWidth;
+            if (cards.length > 1) {
+                const gap = cards[1].offsetLeft - cards[0].offsetLeft - cards[0].offsetWidth;
+                scrollAmount += gap;
+            }
+            if (scrollRow.scrollLeft <= 0) {
+                scrollRow.scrollTo({left: scrollRow.scrollWidth - scrollRow.clientWidth, behavior: 'smooth'});
+            } else {
+                scrollRow.scrollBy({left: -scrollAmount, behavior: 'smooth'});
+            }
+        };
+        btnRight.onclick = () => {
+            const card = scrollRow.querySelector('.col-lg-3');
+            const cards = scrollRow.querySelectorAll('.col-lg-3');
+            if (!card) return;
+            let scrollAmount = card.offsetWidth;
+            if (cards.length > 1) {
+                const gap = cards[1].offsetLeft - cards[0].offsetLeft - cards[0].offsetWidth;
+                scrollAmount += gap;
+            }
+            if (scrollRow.scrollLeft >= scrollRow.scrollWidth - scrollRow.clientWidth - 2) {
+                scrollRow.scrollTo({left: 0, behavior: 'smooth'});
+            } else {
+                scrollRow.scrollBy({left: scrollAmount, behavior: 'smooth'});
+            }
+        };
     }
 });
-
-document.addEventListener('DOMContentLoaded', function() {
-    const suggestedSwiper = new Swiper('.suggested-swiper', {
-        slidesPerView: 4,
-        slidesPerGroup: 1,
-        spaceBetween: 20,
-        loop: true,
-        navigation: {
-            nextEl: '.suggested-swiper .swiper-button-next',
-            prevEl: '.suggested-swiper .swiper-button-prev',
-        },
-        breakpoints: {
-            640: { slidesPerView: 1, slidesPerGroup: 1 },
-            900: { slidesPerView: 2, slidesPerGroup: 1 },
-            1200: { slidesPerView: 3, slidesPerGroup: 1 },
-            1400: { slidesPerView: 4, slidesPerGroup: 1 }
-        }
-    });
-});
-</script> 
+</script>
