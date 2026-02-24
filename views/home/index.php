@@ -19,6 +19,10 @@
                      WHERE sc.story_id = ?",
                     [$story['id']]
                 );
+                // Biến char_url: nếu chưa có cột/ảnh nhân vật riêng, mặc định dùng lại thumbnail.
+                $char_url = !empty($story['character_image'] ?? null)
+                    ? APP_URL . $story['character_image']
+                    : $thumbnail;
             ?>
             <div class="hero-slide <?= $index === 0 ? 'active' : '' ?>" data-index="<?= $index ?>">
                 <div class="hero-slide-bg" style="background-image: url('<?= $thumbnail ?>');"></div>
@@ -57,6 +61,10 @@
                             </a>
                         </div>
                     </div>
+                </div>
+                <!-- Layer 3: Nhân vật PNG (char-img) trên cùng, tách khỏi nền -->
+                <div class="hero-character <?= $index === 0 ? 'active' : '' ?>" data-index="<?= $index ?>">
+                    <img class="char-img" src="<?= $char_url ?>" alt="<?= htmlspecialchars($story['title']) ?>">
                 </div>
             </div>
         <?php endforeach; ?>
@@ -348,21 +356,65 @@
 }
 </style>
 <script>
-// Hero slider logic (vanilla JS, dựa trên 1.jv)
+// Hero slider logic (vanilla JS)
 document.addEventListener('DOMContentLoaded', function() {
     const heroSlider = document.getElementById('heroSlider');
     if (heroSlider) {
         const slides = Array.from(heroSlider.querySelectorAll('.hero-slide'));
         const dots = Array.from(heroSlider.querySelectorAll('.hero-dot'));
+        const characters = Array.from(heroSlider.querySelectorAll('.hero-character'));
         const prevBtn = heroSlider.querySelector('.hero-prev');
         const nextBtn = heroSlider.querySelector('.hero-next');
         let currentIndex = 0;
         let timerId = null;
 
-        function showSlide(index) {
+        // Điều khiển Layer 3 (nhân vật): trượt từ phải/trái -> qua giữa -> ra khỏi khung
+        function updateCharacters(oldIndex, newIndex, direction) {
+            if (!characters.length) return;
+            const total = characters.length;
+            const safeOld = ((oldIndex % total) + total) % total;
+            const safeNew = ((newIndex % total) + total) % total;
+
+            characters.forEach((char, i) => {
+                char.classList.remove('enter-right', 'enter-left', 'exit-left', 'exit-right');
+            });
+
+            // Nhân vật cũ: exit theo hướng
+            if (oldIndex >= 0 && oldIndex !== newIndex && characters[safeOld]) {
+                if (direction === 'prev') {
+                    characters[safeOld].classList.add('exit-right');
+                } else {
+                    characters[safeOld].classList.add('exit-left');
+                }
+            }
+
+            // Nhân vật mới: enter theo hướng
+            const nextChar = characters[safeNew];
+            if (nextChar) {
+                const enterClass = direction === 'prev' ? 'enter-left' : 'enter-right';
+                requestAnimationFrame(() => {
+                    nextChar.classList.add(enterClass);
+                });
+            }
+        }
+
+        function showSlide(index, direction) {
             if (!slides.length) return;
             const total = slides.length;
-            currentIndex = (index + total) % total;
+            const oldIndex = currentIndex;
+            const newIndex = (index + total) % total;
+
+            // Lần đầu F5: ép nhân vật slide đầu tiên chạy vào
+            if (oldIndex === 0 && newIndex === 0 && characters[0] &&
+                !characters[0].classList.contains('enter-right') &&
+                !characters[0].classList.contains('enter-left')) {
+                updateCharacters(-1, 0, direction || 'next');
+            } else if (oldIndex !== newIndex) {
+                updateCharacters(oldIndex, newIndex, direction || 'next');
+            }
+
+            currentIndex = newIndex;
+
             slides.forEach((slide, i) => {
                 slide.classList.toggle('active', i === currentIndex);
             });
@@ -372,11 +424,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         function nextSlide() {
-            showSlide(currentIndex + 1);
+            showSlide(currentIndex + 1, 'next');
         }
 
         function prevSlide() {
-            showSlide(currentIndex - 1);
+            showSlide(currentIndex - 1, 'prev');
         }
 
         function startAuto() {
@@ -410,7 +462,8 @@ document.addEventListener('DOMContentLoaded', function() {
         dots.forEach(dot => {
             dot.addEventListener('click', function() {
                 const index = parseInt(this.getAttribute('data-index'), 10) || 0;
-                showSlide(index);
+                const direction = index < currentIndex ? 'prev' : 'next';
+                showSlide(index, direction);
                 startAuto();
             });
         });
@@ -418,7 +471,8 @@ document.addEventListener('DOMContentLoaded', function() {
         heroSlider.addEventListener('mouseenter', stopAuto);
         heroSlider.addEventListener('mouseleave', startAuto);
 
-        showSlide(0);
+        // Khởi tạo: chỉ cần show slide 0 với nhân vật F5 fix
+        showSlide(0, 'next');
         startAuto();
     }
 

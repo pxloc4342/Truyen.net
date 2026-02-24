@@ -19,8 +19,8 @@
     
     <!-- Custom CSS -->
     <link rel="stylesheet" href="<?= APP_URL ?>/assets/css/style.css?v=<?= time() ?>">
-    <!-- Hero slider CSS (2.css) -->
-    <link rel="stylesheet" href="<?= APP_URL ?>/2.css?v=<?= time() ?>">
+    <!-- Hero slider CSS -->
+    <link rel="stylesheet" href="<?= APP_URL ?>/hero-slider.css?v=<?= time() ?>">
 </head>
 <body>
     <!-- Header -->
